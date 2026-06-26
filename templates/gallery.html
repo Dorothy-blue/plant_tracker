@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Public Plant Gallery</h1>
+
+<div class="filter-box">
+    <input type="text" id="gallery-search" placeholder="Search plant name or species">
+
+    <select id="gallery-type">
+        <option value="">All Types</option>
+        <option value="indoor">Indoor</option>
+        <option value="outdoor">Outdoor</option>
+    </select>
+
+    <select id="gallery-sunlight">
+        <option value="">All Sunlight</option>
+        <option value="Full Sun">Full Sun</option>
+        <option value="Partial Sun">Partial Sun</option>
+        <option value="Full Shade">Full Shade</option>
+        <option value="Indirect Light">Indirect Light</option>
+        <option value="Low Light">Low Light</option>
+    </select>
+
+    <select id="gallery-difficulty">
+        <option value="">All Difficulty</option>
+        <option value="Easy">Easy</option>
+        <option value="Moderate">Moderate</option>
+        <option value="Challenging">Challenging</option>
+    </select>
+
+    <button id="gallery-search-btn">Search</button>
+</div>
+
+<div id="gallery-results" class="plant-grid"></div>
+
+{% endblock %}

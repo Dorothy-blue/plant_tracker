@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Add New Plant</h1>
+
+<form method="POST" action="{{ url_for('add_plant') }}" enctype="multipart/form-data">
+
+    <label>Plant Name</label>
+    <input type="text" name="name" required>
+
+    <label>Species</label>
+    <input type="text" name="species">
+
+    <label>Type</label>
+    <select name="type">
+        <option value="indoor">Indoor</option>
+        <option value="outdoor">Outdoor</option>
+    </select>
+
+    <label>Water Frequency</label>
+    <input type="number" name="water_frequency" placeholder="Days" required>
+
+    <label>Sunlight</label>
+    <select name="sunlight">
+        <option value="Full Sun">Full Sun</option>
+        <option value="Partial Sun">Partial Sun</option>
+        <option value="Full Shade">Full Shade</option>
+        <option value="Indirect Light">Indirect Light</option>
+        <option value="Low Light">Low Light</option>
+    </select>
+
+    <label>Difficulty</label>
+    <select name="difficulty">
+        <option value="Easy">Easy</option>
+        <option value="Moderate">Moderate</option>
+        <option value="Challenging">Challenging</option>
+    </select>
+
+    <label>Photo</label>
+    <input type="file" name="photo">
+
+	<label class="checkbox-label">
+		<input type="checkbox" name="is_public">
+		<span>Make this plant public</span>
+	</label>
+
+    <button type="submit">Save Plant</button>
+
+</form>
+
+<a href="{{ url_for('my_plants') }}">Back to My Plants</a>
+
+{% endblock %}

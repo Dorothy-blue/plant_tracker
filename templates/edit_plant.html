@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Edit Plant</h1>
+
+<form method="POST" action="{{ url_for('edit_plant', plant_id=plant.id) }}" enctype="multipart/form-data">
+
+    <label>Plant Name</label>
+    <input type="text" name="name" value="{{ plant.name }}" required>
+
+    <label>Species</label>
+    <input type="text" name="species" value="{{ plant.species }}">
+
+    <label>Type</label>
+    <select name="type">
+        <option value="indoor" {% if plant.type == "indoor" %}selected{% endif %}>Indoor</option>
+        <option value="outdoor" {% if plant.type == "outdoor" %}selected{% endif %}>Outdoor</option>
+    </select>
+
+    <label>Water Frequency</label>
+    <input type="number" name="water_frequency" value="{{ plant.water_frequency }}" required>
+
+    <label>Sunlight</label>
+    <select name="sunlight">
+        <option value="Full Sun" {% if plant.sunlight == "Full Sun" %}selected{% endif %}>Full Sun</option>
+        <option value="Partial Sun" {% if plant.sunlight == "Partial Sun" %}selected{% endif %}>Partial Sun</option>
+        <option value="Full Shade" {% if plant.sunlight == "Full Shade" %}selected{% endif %}>Full Shade</option>
+        <option value="Indirect Light" {% if plant.sunlight == "Indirect Light" %}selected{% endif %}>Indirect Light</option>
+        <option value="Low Light" {% if plant.sunlight == "Low Light" %}selected{% endif %}>Low Light</option>
+    </select>
+
+    <label>Difficulty</label>
+    <select name="difficulty">
+        <option value="Easy" {% if plant.difficulty == "Easy" %}selected{% endif %}>Easy</option>
+        <option value="Moderate" {% if plant.difficulty == "Moderate" %}selected{% endif %}>Moderate</option>
+        <option value="Challenging" {% if plant.difficulty == "Challenging" %}selected{% endif %}>Challenging</option>
+    </select>
+
+    <label>Change Photo</label>
+    <input type="file" name="photo">
+
+    <label class="checkbox-label">
+        <input type="checkbox" name="is_public" {% if plant.is_public %}checked{% endif %}>
+        <span>Make this plant public</span>
+    </label>
+
+    <button type="submit">Save Changes</button>
+
+</form>
+
+<a class="button-link" href="{{ url_for('plant_detail', plant_id=plant.id) }}">Cancel</a>
+
+{% endblock %}

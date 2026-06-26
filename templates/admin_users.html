@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Admin User Management</h1>
+
+<a href="{{ url_for('admin_dashboard') }}">
+    <button>Back to Admin Dashboard</button>
+</a>
+
+<table>
+    <tr>
+        <th>Username</th>
+        <th>Email</th>
+        <th>Join Date</th>
+        <th>Role</th>
+        <th>Status</th>
+        <th>Actions</th>
+        <th>Message</th>
+    </tr>
+
+    {% for user in users %}
+    <tr id="user-row-{{ user.id }}">
+        <td>{{ user.username }}</td>
+        <td>{{ user.email }}</td>
+        <td>{{ user.join_date }}</td>
+        <td>{{ user.role }}</td>
+
+        <td id="user-status-{{ user.id }}">
+            {{ user.status }}
+        </td>
+
+        <td>
+            <button class="admin-action-btn"
+                    data-user-id="{{ user.id }}"
+                    data-action="enable">
+                Enable
+            </button>
+
+            <button class="admin-action-btn"
+                    data-user-id="{{ user.id }}"
+                    data-action="disable">
+                Disable
+            </button>
+
+            <button class="admin-action-btn"
+                    data-user-id="{{ user.id }}"
+                    data-action="delete">
+                Delete
+            </button>
+        </td>
+
+        <td id="admin-message-{{ user.id }}"></td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}
