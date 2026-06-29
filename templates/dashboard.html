@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Home</h1>
+
+<p class="welcome-text">Welcome, {{ session["username"] }}.</p>
+
+<div class="dashboard-actions">
+    <a class="button-link" href="{{ url_for('add_plant') }}">Add New Plant</a>
+    <a class="button-link" href="{{ url_for('my_plants') }}">My Plants</a>
+    <a class="button-link" href="{{ url_for('gallery') }}">Public Gallery</a>
+</div>
+
+{% endblock %}

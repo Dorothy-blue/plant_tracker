@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+
+# Virtual environment (don't upload this huge folder!)
+webtest/
+venv/
+env/
+.venv/
+
+# Database credentials / secrets
+*.env
+.env
+config.py
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/

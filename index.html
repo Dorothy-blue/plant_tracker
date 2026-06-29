@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plant and Garden Care Tracker</title>
+<style>
+* { box-sizing: border-box; }
+
+:root {
+  --sky:        #74E4FF;
+  --deep-sea:   #0C71C6;
+  --deep-sea-dk:#085199;
+  --inchworm:   #86E750;
+  --grass:      #6AB63F;
+  --grass-dk:   #4e8c2d;
+  --white:      #ffffff;
+  --off-white:  #EEF6FF;
+  --panel-bg:   #ddeef8;
+  --panel-mid:  #c8dff0;
+  --panel-dk:   #b0cce4;
+  --text-dk:    #0a2a45;
+  --text-mid:   #1a4a70;
+  --rule:       #9ab8d4;
+  --err-bg:     #fff0f0;
+  --err-border: #c0392b;
+  --ok-bg:      #f0fff4;
+  --ok-border:  #6AB63F;
+}
+
+/* ─── BODY: solid painted sky ─── */
+body {
+  font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+  margin: 0; padding: 0;
+  min-height: 100vh;
+  color: var(--text-dk);
+  /* flat two-tone background: upper sky, lower ground */
+  background-color: #a8d8f0;
+  background-image:
+    /* cloud-like solid patch top-left */
+    radial-gradient(ellipse 340px 180px at 12% 18%, #d8eefc 0%, #d8eefc 60%, transparent 61%),
+    radial-gradient(ellipse 260px 140px at 24% 12%, #e8f5ff 0%, #e8f5ff 55%, transparent 56%),
+    /* ground strip at bottom */
+    linear-gradient(to top, #6AB63F 0%, #6AB63F 14%, #86E750 14.1%, #86E750 18%, transparent 18.1%);
+  background-attachment: fixed;
+}
+
+/* ─── NAV: painted metal bar ─── */
+nav {
+  display: flex; align-items: center; justify-content: space-between;
+  background-color: var(--deep-sea);
+  /* riveted top highlight + base shadow — no gradients, pure solid tones */
+  border-top: 3px solid #5ab0e8;
+  border-bottom: 3px solid #064a8a;
+  padding: 14px 42px;
+  box-shadow:
+    0 4px 0 #042e5c,
+    0 6px 10px rgba(0,0,0,0.40);
+  position: sticky; top: 0; z-index: 100;
+}
+.logo { display:flex; align-items:center; gap:12px; color:#fff; font-weight:bold; font-size:22px; letter-spacing:1px; }
+.logo-icon {
+  width: 44px; height: 44px; border-radius: 50%;
+  background-color: var(--inchworm);
+  color: #0a2a45;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  /* embossed coin look */
+  border: 3px solid #4a9c28;
+  box-shadow:
+    inset 0 3px 0 #b4f070,
+    inset 0 -3px 0 #3a7a1e,
+    0 3px 6px rgba(0,0,0,0.45);
+}
+.logo-text { color: #e8f8ff; }
+.nav-links { display:flex; align-items:center; gap:26px; }
+.nav-links a {
+  color: #cceeff; text-decoration:none; font-weight:bold;
+  font-size:15px; letter-spacing:0.5px; cursor:pointer;
+  transition: color 0.15s;
+}
+.nav-links a:hover { color: #fff; text-decoration: underline; }
+
+/* ─── MAIN CONTAINER: raised plastic panel ─── */
+.container {
+  position: relative; z-index: 1;
+  width: 86%; max-width: 1120px;
+  margin: 44px auto; padding: 40px;
+  border-radius: 14px;
+  background-color: var(--panel-bg);
+  /* 4-edge bevel: bright top/left, dark bottom/right */
+  border-top:    3px solid #f0faff;
+  border-left:   3px solid #e0f2ff;
+  border-right:  3px solid var(--panel-dk);
+  border-bottom: 3px solid #8aaec8;
+  box-shadow:
+    0 8px 0 #6090b4,
+    0 12px 24px rgba(0,0,0,0.35),
+    inset 0 1px 0 #f8fcff;
+}
+.container::before { display:none; }
+.container::after  { display:none; }
+
+/* ─── HEADINGS ─── */
+h1 {
+  color: var(--deep-sea); font-size: 32px; margin-bottom: 26px;
+  text-align: center;;
+}
+h1::after { display:none; }
+h2, h3 { color: var(--deep-sea); }
+p { line-height: 1.7; }
+
+/* ─── FORM FIELDS: inset recessed wells ─── */
+form {max-width: 680px; margin: 0 auto; text-align: center;}
+form label { text-align: left; }
+label { display:block; margin-top:17px; margin-bottom:7px; font-weight:bold; color: var(--text-mid); }
+
+input, select, textarea {
+  width: 100%; padding: 11px 14px;
+  border-radius: 8px;
+  font-size: 14px; color: var(--text-dk);
+  background-color: #f0f8ff;
+  /* inset bevel — looks pressed into the panel */
+  border-top:    2px solid #8aaec8;
+  border-left:   2px solid #9abcd0;
+  border-right:  2px solid #d8eeff;
+  border-bottom: 2px solid #e8f6ff;
+  box-shadow:
+    inset 0 3px 7px rgba(0,30,80,0.12),
+    inset 0 1px 2px rgba(0,0,0,0.08);
+  transition: border-color 0.15s, box-shadow 0.15s;
+  select option {
+  background-color: #f0f8ff;
+  color: var(--text-dk);
+  padding: 8px 12px;
+  font-size: 14px;
+}
+select option:hover,
+select option:checked {
+  background-color: var(--deep-sea);
+  color: #fff;
+}
+}
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-top-color:  #0C71C6;
+  border-left-color: #0C71C6;
+  box-shadow:
+    inset 0 3px 7px rgba(0,30,80,0.15),
+    0 0 0 3px rgba(12,113,198,0.22);
+}
+
+/* ─── BUTTONS: convex plastic press ─── */
+button {
+  margin-top: 18px; padding: 11px 26px;
+  background-color: var(--grass);
+  color: #fff;
+  font-weight: bold; font-size: 14px; cursor: pointer;
+  border-radius: 10px;
+  /* raised bevel */
+  border-top:    2px solid #b4f070;
+  border-left:   2px solid #9ae050;
+  border-right:  2px solid #4a8c28;
+  border-bottom: 3px solid #3a7020;
+  box-shadow:
+    0 5px 0 #2d5a18,
+    0 7px 12px rgba(0,0,0,0.32);
+  position: relative;
+  transition: transform 0.10s, box-shadow 0.10s;
+}
+button::after { display:none; }
+button:hover {
+  background-color: #94f05a;
+  border-top-color: #c8ff88;
+}
+button:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #2d5a18, 0 2px 4px rgba(0,0,0,0.25);
+  border-top-color:  #4a8c28;
+  border-left-color: #4a8c28;
+  border-right-color: #9ae050;
+  border-bottom-color: #b4f070;
+}
+
+/* ─── FLASH / MESSAGE ─── */
+.message {
+  background-color: var(--ok-bg);
+  border: 2px solid var(--ok-border);
+  border-radius: 10px;
+  padding: 13px 18px; margin-bottom: 22px;
+  color: #0a3a10;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 3px 6px rgba(0,0,0,0.12);
+}
+.message.error {
+  background-color: var(--err-bg);
+  border-color: var(--err-border);
+  color: #7b0000;
+  animation: errorShake 0.38s ease;
+}
+@keyframes errorShake {
+  0%,100% { transform: translateX(0); }
+  20%      { transform: translateX(-7px); }
+  40%      { transform: translateX(7px); }
+  60%      { transform: translateX(-5px); }
+  80%      { transform: translateX(5px); }
+}
+@keyframes errorPulse {
+  0%,100% { box-shadow: inset 0 1px 0 #fff, 0 3px 6px rgba(0,0,0,0.12); }
+  50%     { box-shadow: inset 0 1px 0 #fff, 0 3px 6px rgba(0,0,0,0.12), 0 0 0 4px rgba(192,57,43,0.35); }
+}
+.message.error.pulse {
+  animation: errorShake 0.38s ease, errorPulse 0.9s ease 0.38s;
+}
+
+/* ─── TABLES: raised panel inside container ─── */
+table {
+  width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 26px;
+  background-color: var(--off-white);
+  border-radius: 10px; overflow: hidden;
+  border: 2px solid var(--panel-dk);
+  box-shadow:
+    0 4px 0 #8aaec8,
+    0 6px 12px rgba(0,0,0,0.20);
+}
+th {
+  background-color: var(--deep-sea);
+  color: #e8f8ff; padding: 14px 15px;
+  text-align: left; font-size: 14px;
+  border-bottom: 3px solid #064a8a;
+}
+th:first-child { border-radius: 8px 0 0 0; }
+th:last-child  { border-radius: 0 8px 0 0; }
+td {
+  border-bottom: 1px solid #c0d8ec;
+  padding: 13px 15px; color: var(--text-dk);
+  background-color: transparent;
+}
+tr:nth-child(even) td { background-color: #e8f4ff; }
+tr:hover td { background-color: #d8edff; }
+
+img { border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.25); }
+
+/* ─── FILTER BOX ─── */
+.filter-box {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto;
+  gap: 12px; margin-bottom: 28px; align-items: end;
+}
+
+/* ─── PLANT CARDS: thick plastic tiles ─── */
+.plant-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; }
+.plant-card {
+  position: relative;
+  background-color: var(--panel-bg);
+  border-radius: 14px;
+  padding: 18px;
+  border-top:    2px solid #f0faff;
+  border-left:   2px solid #e0f2ff;
+  border-right:  2px solid var(--panel-dk);
+  border-bottom: 2px solid #8aaec8;
+  box-shadow:
+    0 6px 0 #6090b4,
+    0 9px 16px rgba(0,0,0,0.28);
+  transition: transform 0.12s, box-shadow 0.12s;
+  overflow: visible;
+}
+.plant-card::before { display:none; }
+.plant-card::after  { display:none; }
+.plant-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 0 #6090b4, 0 14px 24px rgba(0,0,0,0.32);
+}
+.plant-card:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 #6090b4, 0 3px 6px rgba(0,0,0,0.20);
+}
+.plant-card img { width:100%; height:175px; object-fit:cover; margin-bottom:14px; border-radius:10px; }
+.plant-card h3 { margin:9px 0; font-size:21px; color: var(--deep-sea); }
+.plant-card p { margin:7px 0; color: var(--text-dk); }
+.plant-card-link { text-decoration:none; color:inherit; display:block; cursor:pointer; }
+
+/* ─── ADMIN SUMMARY CARDS ─── */
+.admin-summary { display:flex; gap:20px; margin-bottom:28px; }
+.summary-card {
+  background-color: var(--panel-bg);
+  border-radius: 14px;
+  padding: 26px; width: 230px;
+  border-top:    2px solid #f0faff;
+  border-left:   2px solid #e0f2ff;
+  border-right:  2px solid var(--panel-dk);
+  border-bottom: 2px solid #8aaec8;
+  box-shadow:
+    0 5px 0 #6090b4,
+    0 8px 14px rgba(0,0,0,0.22);
+  position: relative;
+}
+.summary-card::before { display:none; }
+.summary-card h3 { margin-top:0; color: var(--deep-sea); }
+.summary-card p { font-size:40px; font-weight:bold; margin:0; color: var(--deep-sea); }
+
+/* ─── CHECKBOX ─── */
+.checkbox-label { display:flex; align-items:center; gap:10px; width:fit-content; margin-top:18px; color: var(--text-mid); font-weight:bold; }
+.checkbox-label input[type="checkbox"] { width:18px; height:18px; margin:0; padding:0; border-radius:4px; box-shadow:none; accent-color: var(--grass); }
+
+/* ─── LINK BUTTONS ─── */
+.button-link, .small-link-button {
+  display: inline-block; margin-top:18px; margin-right:10px; padding:11px 24px;
+  background-color: var(--grass);
+  color: #fff;
+  border-radius: 10px; text-decoration:none; font-weight:bold; cursor:pointer;
+  border-top:    2px solid #b4f070;
+  border-left:   2px solid #9ae050;
+  border-right:  2px solid #4a8c28;
+  border-bottom: 3px solid #3a7020;
+  box-shadow: 0 5px 0 #2d5a18, 0 7px 12px rgba(0,0,0,0.28);
+  position: relative;
+  transition: transform 0.10s, box-shadow 0.10s;
+}
+.button-link::after, .small-link-button::after { display:none; }
+.button-link:hover, .small-link-button:hover {
+  background-color: #94f05a;
+  border-top-color: #c8ff88;
+}
+.button-link:active, .small-link-button:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #2d5a18, 0 2px 4px rgba(0,0,0,0.22);
+}
+.small-link-button { padding:8px 15px; font-size:13px; }
+
+/* ─── BACK BUTTON ─── */
+.back-button {
+  margin-bottom:22px; margin-top:0; padding:9px 20px;
+  background-color: var(--off-white);
+  color: var(--deep-sea);
+  font-weight:bold; cursor:pointer;
+  border-radius: 10px;
+  border-top:    2px solid #fff;
+  border-left:   2px solid #eef6ff;
+  border-right:  2px solid #9abcd0;
+  border-bottom: 2px solid #8aaec8;
+  box-shadow: 0 4px 0 #6090b4, 0 6px 10px rgba(0,0,0,0.18);
+  transition: transform 0.10s, box-shadow 0.10s;
+}
+.back-button:hover { background-color: #fff; }
+.back-button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #6090b4, 0 2px 4px rgba(0,0,0,0.15);
+}
+
+/* ─── DETAIL LAYOUT ─── */
+.detail-layout { display:grid; grid-template-columns:1fr 1.4fr; gap:28px; margin-bottom:28px; }
+.detail-photo img { width:100%; max-height:380px; object-fit:cover; border-radius:12px; }
+.detail-info {
+  background-color: var(--off-white);
+  padding: 26px; border-radius: 12px;
+  border: 2px solid var(--panel-dk);
+  box-shadow: inset 0 2px 6px rgba(0,30,80,0.10);
+}
+.no-photo {
+  height: 260px; border-radius: 12px;
+  background-color: #d8eeff;
+  border: 2px solid #9abcd0;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--deep-sea); font-weight: bold;
+  box-shadow: inset 0 3px 8px rgba(0,30,80,0.12);
+}
+
+/* ─── MISC ─── */
+.dashboard-actions { display:flex; gap:14px; flex-wrap:wrap; margin-top:24px; justify-content:center;}
+.welcome-text { font-size:18px; margin-bottom:18px; color: var(--text-mid); text-align:center; }
+.error-box { text-align:center; padding:60px 20px; }
+.error-box h1 { border-left:none; padding-left:0; }
+.page { display:none; }
+.page.active { display:block; }
+input[type="file"] { padding:8px 14px; }
+
+@media (max-width:900px) {
+  .container { width:94%; padding:24px; }
+  nav { flex-direction:column; align-items:flex-start; gap:14px; padding:14px 24px; }
+  .nav-links { flex-wrap:wrap; gap:14px; }
+  .filter-box { grid-template-columns:1fr; }
+  .plant-grid { grid-template-columns:1fr; }
+  .admin-summary { flex-direction:column; }
+  table { font-size:13px; }
+  .detail-layout { grid-template-columns:1fr; }
+  .dashboard-actions { flex-direction:column; align-items:flex-start; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">
+    <div class="logo-icon">✿</div>
+    <span class="logo-text">Plant Tracker</span>
+  </div>
+  <div class="nav-links" id="nav-links">
+    <!-- filled by JS -->
+  </div>
+</nav>
+
+<div class="container">
+  <div id="flash-msg" style="display:none"></div>
+
+  <!-- LOGIN -->
+  <div class="page" id="page-login">
+    <h1>Login</h1>
+    <form id="login-form">
+      <label>Username</label>
+      <input type="text" id="login-username" required>
+      <label>Password</label>
+      <input type="password" id="login-password" required>
+      <button type="submit">Login</button>
+    </form>
+    <p style="margin-top:18px; text-align:center;">Do not have an account?</p>
+    <a class="button-link" onclick="showPage('register')" style="margin-top:8px; display:block; width:fit-content; margin-left:auto; margin-right:auto;">Register here</a>
+  </div>
+
+  <!-- REGISTER -->
+  <div class="page" id="page-register">
+    <h1>Register</h1>
+    <form id="register-form">
+      <label>Username</label>
+      <input type="text" id="reg-username" required>
+      <label>Email</label>
+      <input type="email" id="reg-email" required>
+      <label>Password</label>
+      <input type="password" id="reg-password" required>
+      <label>Confirm Password</label>
+      <input type="password" id="reg-password2" required>
+      <button type="submit">Register</button>
+    </form>
+    <p style="margin-top:18px; text-align:center;">Already have an account?</p>
+    <a class="button-link" onclick="showPage('login')" style="margin-top:8px; display:block; width:fit-content; margin-left:auto; margin-right:auto;">Login here</a>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page" id="page-dashboard">
+    <h1>Home</h1>
+    <p class="welcome-text" id="welcome-text"></p>
+    <div class="dashboard-actions">
+      <a class="button-link" onclick="showPage('add-plant')">Add New Plant</a>
+      <a class="button-link" onclick="showPage('my-plants')">My Plants</a>
+      <a class="button-link" onclick="showPage('gallery')">Public Gallery</a>
+    </div>
+  </div>
+
+  <!-- MY PLANTS -->
+  <div class="page" id="page-my-plants">
+    <h1>My Plants</h1>
+  <div>
+    <button class="back-button" onclick="goBack()">← Back</button>
+  </div>
+  <div>
+    <a class="button-link" onclick="showPage('add-plant')">Add New Plant</a>
+  </div>
+  <div id="my-plants-body"></div>
+</div>
+
+  <!-- ADD PLANT -->
+  <div class="page" id="page-add-plant">
+    <button class="back-button" onclick="goBack()">← Back</button>
+    <h1>Add New Plant</h1>
+    <form id="add-plant-form">
+      <label>Plant Name</label>
+      <input type="text" id="ap-name" required>
+      <label>Species</label>
+      <input type="text" id="ap-species">
+      <label>Type</label>
+      <select id="ap-type">
+        <option value="indoor">Indoor</option>
+        <option value="outdoor">Outdoor</option>
+      </select>
+      <label>Water Frequency (days)</label>
+      <input type="number" id="ap-water" placeholder="Days" required min="1">
+      <label>Sunlight</label>
+      <select id="ap-sunlight">
+        <option>Full Sun</option>
+        <option>Partial Sun</option>
+        <option>Full Shade</option>
+        <option>Indirect Light</option>
+        <option>Low Light</option>
+      </select>
+      <label>Difficulty</label>
+      <select id="ap-difficulty">
+        <option>Easy</option>
+        <option>Moderate</option>
+        <option>Challenging</option>
+      </select>
+      <label>Photo</label>
+      <input type="file" id="ap-photo" accept="image/*">
+      <label class="checkbox-label">
+        <input type="checkbox" id="ap-public">
+        <span>Make this plant public</span>
+      </label>
+      <button type="submit">Save Plant</button>
+    </form>
+  </div>
+
+  <!-- EDIT PLANT -->
+  <div class="page" id="page-edit-plant">
+    <button class="back-button" onclick="goBack()">← Back</button>
+    <h1>Edit Plant</h1>
+    <form id="edit-plant-form">
+      <input type="hidden" id="ep-id">
+      <label>Plant Name</label>
+      <input type="text" id="ep-name" required>
+      <label>Species</label>
+      <input type="text" id="ep-species">
+      <label>Type</label>
+      <select id="ep-type">
+        <option value="indoor">Indoor</option>
+        <option value="outdoor">Outdoor</option>
+      </select>
+      <label>Water Frequency (days)</label>
+      <input type="number" id="ep-water" required min="1">
+      <label>Sunlight</label>
+      <select id="ep-sunlight">
+        <option>Full Sun</option>
+        <option>Partial Sun</option>
+        <option>Full Shade</option>
+        <option>Indirect Light</option>
+        <option>Low Light</option>
+      </select>
+      <label>Difficulty</label>
+      <select id="ep-difficulty">
+        <option>Easy</option>
+        <option>Moderate</option>
+        <option>Challenging</option>
+      </select>
+      <label>Change Photo</label>
+      <input type="file" id="ep-photo" accept="image/*">
+      <label class="checkbox-label">
+        <input type="checkbox" id="ep-public">
+        <span>Make this plant public</span>
+      </label>
+      <button type="submit">Save Changes</button>
+    </form>
+    <a class="button-link" onclick="goBack()" style="margin-top:12px;">Cancel</a>
+  </div>
+
+  <!-- PLANT DETAIL -->
+  <div class="page" id="page-plant-detail">
+    <button class="back-button" onclick="goBack()">← Back</button>
+    <div id="plant-detail-body"></div>
+  </div>
+
+  <!-- GALLERY -->
+  <div class="page" id="page-gallery">
+    <h1>Public Plant Gallery</h1>
+    <button class="back-button" onclick="goBack()">← Back</button>
+    <div class="filter-box">
+      <input type="text" id="gallery-search" placeholder="Search plant name or species">
+      <select id="gallery-type">
+        <option value="">All Types</option>
+        <option value="indoor">Indoor</option>
+        <option value="outdoor">Outdoor</option>
+      </select>
+      <select id="gallery-sunlight">
+        <option value="">All Sunlight</option>
+        <option>Full Sun</option>
+        <option>Partial Sun</option>
+        <option>Full Shade</option>
+        <option>Indirect Light</option>
+        <option>Low Light</option>
+      </select>
+      <select id="gallery-difficulty">
+        <option value="">All Difficulty</option>
+        <option>Easy</option>
+        <option>Moderate</option>
+        <option>Challenging</option>
+      </select>
+      <button id="gallery-search-btn" style="margin-top:0;">Search</button>
+    </div>
+    <div id="gallery-results" class="plant-grid"></div>
+  </div>
+
+  <!-- ADMIN DASHBOARD -->
+  <div class="page" id="page-admin-dashboard">
+    <h1>Admin Dashboard</h1>
+    <div class="admin-summary">
+      <div class="summary-card">
+        <h3>Total Users</h3>
+        <p id="admin-total-users">0</p>
+      </div>
+      <div class="summary-card">
+        <h3>Total Plants</h3>
+        <p id="admin-total-plants">0</p>
+      </div>
+    </div>
+    <a class="button-link" onclick="showPage('admin-users')">User Management</a>
+    <a class="button-link" onclick="showPage('gallery')">Public Gallery</a>
+    <a class="button-link" onclick="logout()">Logout</a>
+  </div>
+
+  <!-- ADMIN USERS -->
+  <div class="page" id="page-admin-users">
+    <button class="back-button" onclick="showPage('admin-dashboard')">← Back</button>
+    <h1>Admin User Management</h1>
+    <div id="admin-users-body"></div>
+  </div>
+
+</div>
+
+<script>
+// ─── DATA STORE ──────────────────────────────────────────────────────────────
+// Default preset accounts (password stored as plaintext for demo)
+const PRESET_USERS = [
+  { id: 1, username: 'admin', email: 'admin@demo.com', password: 'admin123',
+    role: 'admin', join_date: '2025-01-01', status: 'active' },
+  { id: 2, username: 'gardener', email: 'gardener@demo.com', password: 'garden123',
+    role: 'gardener', join_date: '2025-01-02', status: 'active' },
+];
+
+const PRESET_PLANTS = [
+  { id: 1, user_id: 2, name: 'Rose', species: 'Rosa', type: 'outdoor',
+    water_frequency: 3, sunlight: 'Full Sun', difficulty: 'Moderate',
+    photo_path: 'https://images.unsplash.com/photo-1548460502-b5a5d7dc7f27?w=400&q=80',
+    is_public: true, health_status: 'Good',
+    next_watering: offsetDate(3),
+    activities: [
+      { id:1, type:'Watered', notes:'', activity_date:'2026-05-10' },
+      { id:2, type:'Fertilized', notes:'Used liquid fertilizer', activity_date:'2026-05-08' },
+    ]
+  },
+  { id: 2, user_id: 2, name: 'Snake Plant', species: 'Sansevieria trifasciata', type: 'indoor',
+    water_frequency: 14, sunlight: 'Low Light', difficulty: 'Easy',
+    photo_path: 'https://images.unsplash.com/photo-1593482892290-f54927ae1bb6?w=400&q=80',
+    is_public: true, health_status: 'Good',
+    next_watering: offsetDate(14),
+    activities: []
+  },
+  { id: 3, user_id: 2, name: 'Mint', species: 'Mentha', type: 'outdoor',
+    water_frequency: 2, sunlight: 'Partial Sun', difficulty: 'Easy',
+    photo_path: 'https://images.unsplash.com/photo-1628556270448-4d4e4148e1b1?w=400&q=80',
+    is_public: false, health_status: 'Good',
+    next_watering: offsetDate(2),
+    activities: []
+  },
+];
+
+function offsetDate(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString().split('T')[0];
+}
+
+// Load from localStorage or use presets
+function loadData() {
+  const u = localStorage.getItem('pt_users');
+  const p = localStorage.getItem('pt_plants');
+  users  = u ? JSON.parse(u) : JSON.parse(JSON.stringify(PRESET_USERS));
+  plants = p ? JSON.parse(p) : JSON.parse(JSON.stringify(PRESET_PLANTS));
+}
+function saveData() {
+  localStorage.setItem('pt_users', JSON.stringify(users));
+  localStorage.setItem('pt_plants', JSON.stringify(plants));
+}
+
+let users = [], plants = [];
+loadData();
+
+// ─── SESSION ─────────────────────────────────────────────────────────────────
+let currentUser = null;
+let pageHistory  = [];
+let currentPlantId = null; // for detail / edit
+
+// ─── NAVIGATION ──────────────────────────────────────────────────────────────
+function showPage(name, pushHistory=true) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById('page-' + name);
+  if (!page) return;
+  page.classList.add('active');
+  if (pushHistory) pageHistory.push(name);
+  renderNav();
+  hideFlash();
+  window.scrollTo(0, 0);
+
+  // per-page render hooks
+  if (name === 'my-plants')        renderMyPlants();
+  if (name === 'gallery')          renderGallery();
+  if (name === 'admin-dashboard')  renderAdminDashboard();
+  if (name === 'admin-users')      renderAdminUsers();
+  if (name === 'dashboard' && currentUser)
+    document.getElementById('welcome-text').textContent = 'Welcome, ' + currentUser.username + '.';
+}
+
+function goBack() {
+  pageHistory.pop(); // remove current
+  const prev = pageHistory[pageHistory.length - 1] || (currentUser ? 'dashboard' : 'login');
+  showPage(prev, false);
+}
+
+// ─── NAV ─────────────────────────────────────────────────────────────────────
+function renderNav() {
+  const nav = document.getElementById('nav-links');
+  if (!currentUser) {
+    nav.innerHTML = `<a onclick="showPage('login')">Login</a><a onclick="showPage('register')">Register</a>`;
+  } else if (currentUser.role === 'admin') {
+    nav.innerHTML = `<a onclick="showPage('admin-dashboard')">Home</a><a onclick="logout()">Logout</a>`;
+  } else {
+    nav.innerHTML = `<a onclick="showPage('dashboard')">Home</a><a onclick="logout()">Logout</a>`;
+  }
+}
+
+// ─── FLASH MESSAGES ──────────────────────────────────────────────────────────
+let _lastErrorMsg = null;
+
+function flash(msg, isError=false) {
+  const el = document.getElementById('flash-msg');
+  el.className = 'message' + (isError ? ' error' : '');
+
+  if (isError && msg === _lastErrorMsg) {
+    // Same error again → pulse-refresh to signal the new failed attempt
+    el.classList.remove('pulse');
+    void el.offsetWidth; // reflow to restart animation
+    el.classList.add('pulse');
+  } else {
+    el.textContent = msg;
+    el.style.display = 'block';
+    if (isError) {
+      el.classList.remove('pulse');
+      void el.offsetWidth;
+      el.classList.add('pulse');
+    }
+  }
+  _lastErrorMsg = isError ? msg : null;
+}
+function hideFlash() {
+  const el = document.getElementById('flash-msg');
+  el.style.display = 'none';
+  _lastErrorMsg = null;
+}
+
+// ─── AUTH ─────────────────────────────────────────────────────────────────────
+document.getElementById('login-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  const user = users.find(u => u.username === username && u.password === password);
+  if (!user) { flash('Wrong username or password.', true); return; }
+  if (user.status !== 'active') { flash('This account is disabled.', true); return; }
+  currentUser = user;
+  pageHistory = [];
+  flash('Login successful.');
+  if (user.role === 'admin') showPage('admin-dashboard');
+  else showPage('dashboard');
+});
+
+document.getElementById('register-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const username = document.getElementById('reg-username').value.trim();
+  const email    = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const password2= document.getElementById('reg-password2').value;
+  if (!username || !email || !password || !password2) { flash('All fields are required.', true); return; }
+  if (password !== password2) { flash('Passwords do not match.', true); return; }
+  if (users.find(u => u.username === username || u.email === email)) {
+    flash('Username or email already exists.', true); return;
+  }
+  const newUser = {
+    id: Date.now(), username, email, password,
+    role: 'gardener', join_date: new Date().toISOString().split('T')[0], status: 'active'
+  };
+  users.push(newUser);
+  saveData();
+  flash('Registration successful. Please login.');
+  showPage('login');
+});
+
+function logout() {
+  currentUser = null;
+  pageHistory = [];
+  flash('You have logged out.');
+  showPage('login');
+}
+
+// ─── ADD PLANT ───────────────────────────────────────────────────────────────
+document.getElementById('add-plant-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const name  = document.getElementById('ap-name').value.trim();
+  const water = parseInt(document.getElementById('ap-water').value);
+  if (!name || !water) { flash('Plant name and water frequency are required.', true); return; }
+
+  const fileInput = document.getElementById('ap-photo');
+  const file = fileInput.files[0];
+
+  function finishAdd(photoUrl) {
+    const plant = {
+      id: Date.now(),
+      user_id: currentUser.id,
+      name,
+      species:        document.getElementById('ap-species').value.trim(),
+      type:           document.getElementById('ap-type').value,
+      water_frequency: water,
+      sunlight:       document.getElementById('ap-sunlight').value,
+      difficulty:     document.getElementById('ap-difficulty').value,
+      photo_path:     photoUrl,
+      is_public:      document.getElementById('ap-public').checked,
+      health_status:  'Good',
+      next_watering:  offsetDate(water),
+      activities:     []
+    };
+    plants.push(plant);
+    saveData();
+    document.getElementById('add-plant-form').reset();
+    flash('Plant added successfully.');
+    showPage('my-plants');
+  }
+
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = ev => finishAdd(ev.target.result);
+    reader.readAsDataURL(file);
+  } else {
+    finishAdd('');
+  }
+});
+
+// ─── MY PLANTS ───────────────────────────────────────────────────────────────
+function renderMyPlants() {
+  const myPlants = plants.filter(p => p.user_id === currentUser.id);
+  const body = document.getElementById('my-plants-body');
+  if (myPlants.length === 0) {
+    body.innerHTML = '<p style="margin-top:20px;">You have not added any plants yet.</p>';
+    return;
+  }
+  let rows = myPlants.map(p => `
+    <tr>
+      <td>${p.photo_path ? `<img src="${p.photo_path}" width="80" style="border-radius:12px;">` : 'No photo'}</td>
+      <td>${esc(p.name)}</td>
+      <td>${esc(p.species)}</td>
+      <td>${esc(p.type)}</td>
+      <td>${esc(p.health_status)}</td>
+      <td id="next-watering-${p.id}">${p.next_watering}</td>
+      <td>
+        <button class="water-btn" style="margin-top:0;padding:8px 14px;font-size:13px;" data-id="${p.id}">Water</button>
+        <a class="small-link-button" onclick="openDetail(${p.id})">View Details</a>
+        <a class="small-link-button" onclick="openEdit(${p.id})">Edit</a>
+      </td>
+      <td id="message-${p.id}" style="color:var(--fig-leaf);font-size:13px;"></td>
+    </tr>`).join('');
+
+  body.innerHTML = `
+    <table>
+      <tr><th>Photo</th><th>Name</th><th>Species</th><th>Type</th>
+          <th>Health</th><th>Next Watering</th><th>Actions</th><th>Message</th></tr>
+      ${rows}
+    </table>`;
+
+  body.querySelectorAll('.water-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const id = parseInt(this.dataset.id);
+      const plant = plants.find(p => p.id === id);
+      if (!plant) return;
+      plant.next_watering = offsetDate(plant.water_frequency);
+      plant.activities.unshift({ id: Date.now(), type:'Watered', notes:'', activity_date: new Date().toISOString().split('T')[0] });
+      saveData();
+      document.getElementById('next-watering-' + id).textContent = plant.next_watering;
+      document.getElementById('message-' + id).textContent = 'Watered successfully.';
+    });
+  });
+}
+
+// ─── PLANT DETAIL ─────────────────────────────────────────────────────────────
+function openDetail(id) {
+  currentPlantId = id;
+  showPage('plant-detail');
+  renderPlantDetail();
+}
+
+function renderPlantDetail() {
+  const plant = plants.find(p => p.id === currentPlantId);
+  if (!plant) { document.getElementById('plant-detail-body').innerHTML = '<p>Plant not found.</p>'; return; }
+  const isOwner = currentUser && plant.user_id === currentUser.id;
+
+  const photoHtml = plant.photo_path
+    ? `<img src="${plant.photo_path}" style="width:100%;max-height:380px;object-fit:cover;border-radius:30px;">`
+    : `<div class="no-photo">No photo</div>`;
+
+  const actRows = plant.activities.length === 0
+    ? '<tr><td colspan="3">No care activity recorded yet.</td></tr>'
+    : plant.activities.map(a => `
+        <tr>
+          <td>${a.activity_date}</td>
+          <td>${esc(a.type)}</td>
+          <td>${esc(a.notes)}</td>
+        </tr>`).join('');
+
+  const ownerSection = isOwner ? `
+    <h2 style="margin-top:32px;">Update Health Status</h2>
+    <form id="health-form" style="max-width:400px;">
+      <label>Health Status</label>
+      <select id="health-select">
+        ${['Good','Needs Attention','Sick','Recovering'].map(s =>
+          `<option ${plant.health_status===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+      <button type="submit">Update Health</button>
+    </form>
+
+    <h2 style="margin-top:32px;">Add Care Activity</h2>
+    <form id="activity-form">
+      <label>Activity Type</label>
+      <select id="act-type">
+        <option>Watered</option><option>Fertilized</option>
+        <option>Repotted</option><option>Pruned</option><option>Checked</option>
+      </select>
+      <label>Notes</label>
+      <textarea id="act-notes" rows="4"></textarea>
+      <label>Date</label>
+      <input type="date" id="act-date" value="${new Date().toISOString().split('T')[0]}">
+      <button type="submit">Add Activity</button>
+    </form>
+
+    <h2 style="margin-top:32px;">Care History</h2>
+    <table>
+      <tr><th>Date</th><th>Type</th><th>Notes</th></tr>
+      ${actRows}
+    </table>
+  ` : '';
+
+  document.getElementById('plant-detail-body').innerHTML = `
+    <h1>${esc(plant.name)}</h1>
+    <div class="detail-layout">
+      <div class="detail-photo">${photoHtml}</div>
+      <div class="detail-info">
+        <p><strong>Species:</strong> ${esc(plant.species)}</p>
+        <p><strong>Type:</strong> ${esc(plant.type)}</p>
+        <p><strong>Water Frequency:</strong> Every ${plant.water_frequency} days</p>
+        <p><strong>Sunlight:</strong> ${esc(plant.sunlight)}</p>
+        <p><strong>Difficulty:</strong> ${esc(plant.difficulty)}</p>
+        <p><strong>Health Status:</strong> ${esc(plant.health_status)}</p>
+        <p><strong>Next Watering:</strong> ${plant.next_watering}</p>
+        <p><strong>Privacy:</strong> ${plant.is_public ? 'Public' : 'Private'}</p>
+        ${isOwner
+          ? `<a class="button-link" onclick="openEdit(${plant.id})">Edit Plant</a>
+             <a class="button-link" onclick="showPage('my-plants')">Back to My Plants</a>`
+          : `<a class="button-link" onclick="showPage('gallery')">Back to Gallery</a>`}
+      </div>
+    </div>
+    ${ownerSection}`;
+
+  if (isOwner) {
+    document.getElementById('health-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      plant.health_status = document.getElementById('health-select').value;
+      saveData();
+      flash('Health status updated.');
+      renderPlantDetail();
+    });
+    document.getElementById('activity-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      plant.activities.unshift({
+        id: Date.now(),
+        type:          document.getElementById('act-type').value,
+        notes:         document.getElementById('act-notes').value,
+        activity_date: document.getElementById('act-date').value
+      });
+      saveData();
+      flash('Care activity added.');
+      renderPlantDetail();
+    });
+  }
+}
+
+// ─── EDIT PLANT ──────────────────────────────────────────────────────────────
+function openEdit(id) {
+  currentPlantId = id;
+  const plant = plants.find(p => p.id === id);
+  if (!plant) return;
+  document.getElementById('ep-id').value         = plant.id;
+  document.getElementById('ep-name').value       = plant.name;
+  document.getElementById('ep-species').value    = plant.species || '';
+  document.getElementById('ep-type').value       = plant.type;
+  document.getElementById('ep-water').value      = plant.water_frequency;
+  document.getElementById('ep-sunlight').value   = plant.sunlight;
+  document.getElementById('ep-difficulty').value = plant.difficulty;
+  document.getElementById('ep-public').checked   = plant.is_public;
+  showPage('edit-plant');
+}
+
+document.getElementById('edit-plant-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const id = parseInt(document.getElementById('ep-id').value);
+  const plant = plants.find(p => p.id === id);
+  if (!plant) return;
+
+  const water = parseInt(document.getElementById('ep-water').value);
+  const file  = document.getElementById('ep-photo').files[0];
+
+  function finishEdit(photoUrl) {
+    plant.name            = document.getElementById('ep-name').value.trim();
+    plant.species         = document.getElementById('ep-species').value.trim();
+    plant.type            = document.getElementById('ep-type').value;
+    plant.water_frequency = water;
+    plant.sunlight        = document.getElementById('ep-sunlight').value;
+    plant.difficulty      = document.getElementById('ep-difficulty').value;
+    plant.is_public       = document.getElementById('ep-public').checked;
+    plant.next_watering   = offsetDate(water);
+    if (photoUrl) plant.photo_path = photoUrl;
+    saveData();
+    flash('Plant updated successfully.');
+    currentPlantId = id;
+    showPage('plant-detail');
+    renderPlantDetail();
+  }
+
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = ev => finishEdit(ev.target.result);
+    reader.readAsDataURL(file);
+  } else {
+    finishEdit('');
+  }
+});
+
+// ─── GALLERY ─────────────────────────────────────────────────────────────────
+function renderGallery() {
+  const search     = document.getElementById('gallery-search').value.toLowerCase();
+  const type       = document.getElementById('gallery-type').value;
+  const sunlight   = document.getElementById('gallery-sunlight').value;
+  const difficulty = document.getElementById('gallery-difficulty').value;
+
+  let results = plants.filter(p => p.is_public);
+  if (search)     results = results.filter(p => p.name.toLowerCase().includes(search) || (p.species||'').toLowerCase().includes(search));
+  if (type)       results = results.filter(p => p.type === type);
+  if (sunlight)   results = results.filter(p => p.sunlight === sunlight);
+  if (difficulty) results = results.filter(p => p.difficulty === difficulty);
+
+  const el = document.getElementById('gallery-results');
+  if (results.length === 0) { el.innerHTML = '<p>No public plants found.</p>'; return; }
+
+  el.innerHTML = results.map(p => `
+    <a class="plant-card-link" onclick="openDetailFromGallery(${p.id})">
+      <div class="plant-card">
+        ${p.photo_path ? `<img src="${p.photo_path}">` : '<div style="height:175px;display:flex;align-items:center;justify-content:center;color:var(--fig-leaf);font-weight:bold;margin-bottom:14px;background:rgba(239,244,189,0.6);border-radius:24px;">No photo</div>'}
+        <h3>${esc(p.name)}</h3>
+        <p><strong>Species:</strong> ${esc(p.species)}</p>
+        <p><strong>Type:</strong> ${esc(p.type)}</p>
+        <p><strong>Sunlight:</strong> ${esc(p.sunlight)}</p>
+        <p><strong>Difficulty:</strong> ${esc(p.difficulty)}</p>
+        <p><strong>Water every:</strong> ${p.water_frequency} days</p>
+      </div>
+    </a>`).join('');
+}
+
+function openDetailFromGallery(id) {
+  currentPlantId = id;
+  showPage('plant-detail');
+  renderPlantDetail();
+}
+
+document.getElementById('gallery-search-btn').addEventListener('click', renderGallery);
+document.getElementById('gallery-type').addEventListener('change', renderGallery);
+document.getElementById('gallery-sunlight').addEventListener('change', renderGallery);
+document.getElementById('gallery-difficulty').addEventListener('change', renderGallery);
+
+// ─── ADMIN ────────────────────────────────────────────────────────────────────
+function renderAdminDashboard() {
+  document.getElementById('admin-total-users').textContent  = users.length;
+  document.getElementById('admin-total-plants').textContent = plants.length;
+}
+
+function renderAdminUsers() {
+  const rows = users.map(u => `
+    <tr id="user-row-${u.id}">
+      <td>${esc(u.username)}</td>
+      <td>${esc(u.email)}</td>
+      <td>${u.join_date}</td>
+      <td>${u.role}</td>
+      <td id="user-status-${u.id}">${u.status}</td>
+      <td>
+        <button class="admin-action-btn" style="margin:2px;padding:7px 12px;font-size:12px;" data-uid="${u.id}" data-action="enable">Enable</button>
+        <button class="admin-action-btn" style="margin:2px;padding:7px 12px;font-size:12px;" data-uid="${u.id}" data-action="disable">Disable</button>
+        <button class="admin-action-btn" style="margin:2px;padding:7px 12px;font-size:12px;" data-uid="${u.id}" data-action="delete">Delete</button>
+      </td>
+      <td id="admin-message-${u.id}" style="color:var(--fig-leaf);font-size:13px;"></td>
+    </tr>`).join('');
+
+  document.getElementById('admin-users-body').innerHTML = `
+    <table>
+      <tr><th>Username</th><th>Email</th><th>Join Date</th><th>Role</th><th>Status</th><th>Actions</th><th>Message</th></tr>
+      ${rows}
+    </table>`;
+
+  document.querySelectorAll('.admin-action-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const uid    = parseInt(this.dataset.uid);
+      const action = this.dataset.action;
+      if (!confirm('Are you sure you want to ' + action + ' this user?')) return;
+      if (uid === currentUser.id) { flash('You cannot change your own account.', true); return; }
+      const user = users.find(u => u.id === uid);
+      if (!user) return;
+      if (action === 'enable')  { user.status = 'active';   document.getElementById('user-status-'+uid).textContent = 'active'; }
+      if (action === 'disable') { user.status = 'disabled'; document.getElementById('user-status-'+uid).textContent = 'disabled'; }
+      if (action === 'delete')  { users = users.filter(u => u.id !== uid); document.getElementById('user-row-'+uid).remove(); }
+      saveData();
+      document.getElementById('admin-message-'+uid) && (document.getElementById('admin-message-'+uid).textContent = 'Done.');
+    });
+  });
+}
+
+// ─── UTILS ────────────────────────────────────────────────────────────────────
+function esc(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+renderNav();
+showPage('login');
+</script>
+</body>
+</html>

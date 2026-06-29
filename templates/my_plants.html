@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>My Plants</h1>
+
+<a href="{{ url_for('add_plant') }}">
+    <button>Add New Plant</button>
+</a>
+
+<table>
+    <tr>
+        <th>Photo</th>
+        <th>Name</th>
+        <th>Species</th>
+        <th>Type</th>
+        <th>Health Status</th>
+        <th>Next Watering</th>
+        <th>Actions</th>
+        <th>Message</th>
+    </tr>
+
+    {% for plant in plants %}
+    <tr>
+        <td>
+            {% if plant.photo_path %}
+                <img src="{{ url_for('static', filename=plant.photo_path) }}" width="80">
+            {% else %}
+                No photo
+            {% endif %}
+        </td>
+
+        <td>{{ plant.name }}</td>
+        <td>{{ plant.species }}</td>
+        <td>{{ plant.type }}</td>
+        <td>{{ plant.health_status }}</td>
+
+        <td id="next-watering-{{ plant.id }}">
+            {{ plant.next_watering }}
+        </td>
+
+        <td>
+            <button class="water-btn" data-plant-id="{{ plant.id }}">
+                Water
+            </button>
+			
+			<a class="small-link-button" href="{{ url_for('plant_detail', plant_id=plant.id) }}">
+				View Details
+			</a>
+
+			<a class="small-link-button" href="{{ url_for('edit_plant', plant_id=plant.id) }}">
+				Edit
+			</a>
+        </td>
+
+        <td id="message-{{ plant.id }}"></td>
+    </tr>
+    {% endfor %}
+
+</table>
+
+{% if plants|length == 0 %}
+<p>You have not added any plants yet.</p>
+{% endif %}
+
+{% endblock %}

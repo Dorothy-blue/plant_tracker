@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>{{ plant.name }}</h1>
+
+<div class="detail-layout">
+
+    <div class="detail-photo">
+        {% if plant.photo_path %}
+            <img src="{{ url_for('static', filename=plant.photo_path) }}">
+        {% else %}
+            <div class="no-photo">No photo</div>
+        {% endif %}
+    </div>
+
+    <div class="detail-info">
+        <p><strong>Species:</strong> {{ plant.species }}</p>
+        <p><strong>Type:</strong> {{ plant.type }}</p>
+        <p><strong>Water Frequency:</strong> Every {{ plant.water_frequency }} days</p>
+        <p><strong>Sunlight:</strong> {{ plant.sunlight }}</p>
+        <p><strong>Difficulty:</strong> {{ plant.difficulty }}</p>
+        <p><strong>Health Status:</strong> {{ plant.health_status }}</p>
+        <p><strong>Next Watering:</strong> {{ plant.next_watering }}</p>
+
+        {% if plant.is_public %}
+            <p><strong>Privacy:</strong> Public</p>
+        {% else %}
+            <p><strong>Privacy:</strong> Private</p>
+        {% endif %}
+
+        {% if is_owner %}
+            <a class="button-link" href="{{ url_for('edit_plant', plant_id=plant.id) }}">Edit Plant</a>
+            <a class="button-link" href="{{ url_for('my_plants') }}">Back to My Plants</a>
+        {% else %}
+            <a class="button-link" href="{{ url_for('gallery') }}">Back to Gallery</a>
+        {% endif %}
+    </div>
+
+</div>
+
+{% if is_owner %}
+
+<h2>Update Health Status</h2>
+
+<form method="POST" action="{{ url_for('update_health_status', plant_id=plant.id) }}">
+    <label>Health Status</label>
+    <select name="health_status">
+        <option value="Good" {% if plant.health_status == "Good" %}selected{% endif %}>Good</option>
+        <option value="Needs Attention" {% if plant.health_status == "Needs Attention" %}selected{% endif %}>Needs Attention</option>
+        <option value="Sick" {% if plant.health_status == "Sick" %}selected{% endif %}>Sick</option>
+        <option value="Recovering" {% if plant.health_status == "Recovering" %}selected{% endif %}>Recovering</option>
+    </select>
+
+    <button type="submit">Update Health</button>
+</form>
+
+<h2>Add Care Activity</h2>
+
+<form method="POST" action="{{ url_for('add_care_activity', plant_id=plant.id) }}">
+
+    <label>Activity Type</label>
+    <select name="activity_type">
+        <option value="Watered">Watered</option>
+        <option value="Fertilized">Fertilized</option>
+        <option value="Repotted">Repotted</option>
+        <option value="Pruned">Pruned</option>
+        <option value="Checked">Checked</option>
+    </select>
+
+    <label>Notes</label>
+    <textarea name="notes" rows="4"></textarea>
+
+    <label>Date</label>
+    <input type="date" name="activity_date">
+
+    <button type="submit">Add Activity</button>
+
+</form>
+
+<h2>Care History</h2>
+
+<table>
+    <tr>
+        <th>Date</th>
+        <th>Type</th>
+        <th>Notes</th>
+    </tr>
+
+    {% for activity in activities %}
+    <tr>
+        <td>{{ activity.activity_date }}</td>
+        <td>{{ activity.type }}</td>
+        <td>{{ activity.notes }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% if activities|length == 0 %}
+<p>No care activity recorded yet.</p>
+{% endif %}
+
+{% endif %}
+
+{% endblock %}
